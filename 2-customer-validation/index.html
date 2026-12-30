@@ -30,10 +30,9 @@ figure { margin:12px 0 20px; } figure img { width:100%; height:auto; display:blo
 th, td { text-align:right; padding:10px 12px 10px 0; border-bottom:1px solid var(--hair); white-space:nowrap; } th:first-child, td:first-child { text-align:left; } th { color:var(--soft); font-weight:400; }
 pre { overflow-x:auto; background:var(--panel); padding:18px; margin:0 0 16px; font:14px/1.5 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
 a { color:var(--link); text-underline-offset:3px; } a:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
-.todo { border:2px dashed var(--link); padding:14px 16px; }
 footer { display:flex; justify-content:space-between; gap:12px 24px; flex-wrap:wrap; padding-top:28px; padding-bottom:28px; font-size:18px; } footer a { color:var(--on-mark); }
 @media (max-width:760px) { section { display:block; } section > h2 { margin-bottom:12px; } .answer { font-size:20px; } }
-@media print { h2 { break-after:avoid; } figure, table, .todo { break-inside:avoid; } }
+@media print { h2 { break-after:avoid; } figure, table { break-inside:avoid; } }
 </style>
 </head>
 <body>
@@ -103,7 +102,6 @@ ORDER BY actual_rejected_pct;
 <p><strong>What I decided.</strong> I chose the topic, asked for real public data, and set the SQL style.</p>
 <p><strong>What AI did.</strong> It searched for the data, wrote the SQL and Python, made the chart and drafted this page.</p>
 <p><strong>How well it worked.</strong> Finding good data was the weak spot. Real data on customer checks was hard to find, so this is the oldest and smallest data set of the five. The query gives the same numbers in SQLite, PostgreSQL and pandas.</p>
-<p class="todo">To complete before sharing: which scripts I ran myself, what I read line by line, and anything I changed.</p>
 </section>
 </main>
 <footer><a href="../1-income-verification/index.html">Previous: Income verification</a><a href="../3-fraud-analysis/index.html">Next: Fraud analysis</a></footer>
