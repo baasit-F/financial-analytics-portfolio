@@ -71,6 +71,6 @@ chart.save(fig, HERE / "outputs" / "chart_1_discount_rate.png")
 
 top = moved.sort_values().head(5)
 share = 100 * purchases[purchases["period"] == "end"].groupby("department")["shelf_value"].sum() / total.loc["end", "shelf_value"]
-fig, ax = chart.new_chart("Produce is a small part of sales but a big part of the drop", "Points each department took off the store's discount rate", left=0.34)
+fig, ax = chart.new_chart("Produce is a small part of sales but a big part of the drop", "Points each department took off the store's discount rate", left=0.36)
 chart.side_bars(ax, [f"{d.title().replace('Pckgd', 'packaged')} ({share[d]:.0f}% of sales)" for d in top.index], -top.to_numpy(), [f"{-v:.2f} points" for v in top], highlight=[1])
 chart.save(fig, HERE / "outputs" / "chart_2_departments.png")

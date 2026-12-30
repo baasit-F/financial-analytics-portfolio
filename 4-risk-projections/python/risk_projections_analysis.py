@@ -69,8 +69,8 @@ for y in (2009, 2023):
 ax.set_ylim(0, 42)
 chart.save(fig, HERE / "outputs" / "chart_1_loss_by_year.png")
 
-fig, ax = chart.new_chart("Bigger banks lose a smaller share, but of far more money", "Loss as a share of bank assets, failures since 2008, by size of bank", left=0.25)
+fig, ax = chart.new_chart("Bigger banks lose a smaller share, but of far more money", "Loss as a share of bank assets, failures since 2008, by size of bank", left=0.27)
 labels = [f"{r['rate']:.1f}% lost, ${r['estimated_loss_usd'] / BILLION:.1f} billion from {int(r['banks'])} banks" for _, r in by_size.iterrows()]
 chart.side_bars(ax, list(by_size.index), by_size["rate"].to_numpy(), labels, highlight=[3])
-ax.set_xlim(0, 45)
+ax.set_xlim(0, 52)
 chart.save(fig, HERE / "outputs" / "chart_2_loss_rate_by_size.png")

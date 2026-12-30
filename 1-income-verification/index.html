@@ -5,54 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Income verification: Why did loans with verified income go late more often?</title>
 <style>
-:root { --ink:#191919; --soft:#5c5c5c; --line:#dedede; --accent:#1b64be; --wash:#f4f6f9; }
+@font-face { font-family:Headline; src:url(../design/fonts/headline.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:Label; src:url(../design/fonts/label.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:Story; src:url(../design/fonts/text.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:Story; font-weight:700; src:url(../design/fonts/text-bold.woff2) format("woff2"); font-display:swap; }
+:root { color-scheme:light; --bg:#fff; --ink:#14181b; --soft:#4d565c; --hair:#cfd5d8; --panel:#eef2f4; --link:#1b567c; --mark:#ffd84a; --on-mark:#14181b; }
+@media (prefers-color-scheme:dark) { :root { color-scheme:dark; --bg:#14181b; --ink:#f0f2f1; --soft:#b2bbc0; --hair:#3a4348; --panel:#1f262a; --link:#8cc4e8; } }
 * { box-sizing:border-box; }
-body { margin:0; background:#fff; color:var(--ink); font:17px/1.6 Georgia, "Times New Roman", serif; }
-main { max-width:700px; margin:0 auto; padding:32px 20px 64px; }
-.masthead { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:4px solid var(--ink); border-bottom:1px solid var(--line); padding:10px 0; }
-.masthead, h2, table, figcaption, pre, .label { font-family:system-ui, -apple-system, "Segoe UI", sans-serif; }
-.masthead { font-size:14px; color:var(--soft); } .masthead strong { color:var(--ink); }
-h1 { font-size:clamp(28px, 6vw, 40px); line-height:1.15; margin:28px 0 12px; }
-.dek { font-size:20px; line-height:1.45; color:var(--soft); margin:0 0 28px; }
-h2 { font-size:19px; margin:40px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
-.answer { background:var(--wash); border-left:4px solid var(--accent); padding:16px 20px; margin:0 0 28px; } .answer p { margin:4px 0 0; }
-.label { font-size:14px; font-weight:600; color:var(--accent); }
-figure { margin:28px 0; } img { width:100%; height:auto; border:1px solid var(--line); } figcaption { font-size:14px; color:var(--soft); margin-top:6px; }
-.scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:15px; }
-th, td { text-align:right; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; } th:first-child, td:first-child { text-align:left; } th { color:var(--soft); font-weight:600; }
-pre { overflow-x:auto; background:var(--wash); padding:16px; font:13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
-a { color:var(--accent); } li { margin:6px 0; }
-.todo { border:2px dashed #b45309; background:#fff8eb; padding:12px 16px; }
-.next { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:40px; border-top:1px solid var(--line); padding-top:14px; }
+body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.6 Story, Georgia, serif; }
+h1, h2, .number { font-family:Headline, "Arial Narrow", Arial, sans-serif; font-weight:400; letter-spacing:-.01em; text-wrap:balance; }
+.top, .label, table, figcaption, footer { font-family:Label, Arial, sans-serif; }
+header, footer { background:var(--mark); color:var(--on-mark); padding:20px max(20px, calc((100% - 1040px) / 2)); }
+.top { display:flex; justify-content:space-between; gap:4px 20px; flex-wrap:wrap; font-size:16px; border-bottom:3px solid var(--on-mark); padding-bottom:12px; }
+h1 { font-size:clamp(38px, 7vw, 76px); line-height:.98; margin:28px 0 18px; }
+.dek { font-size:clamp(19px, 2.4vw, 23px); line-height:1.4; margin:0 0 16px; max-width:40em; }
+main { max-width:1080px; margin:0 auto; padding:28px 20px 56px; }
+.hero { width:100%; height:auto; display:block; }
+section { display:grid; grid-template-columns:minmax(0, 250px) minmax(0, 1fr); gap:0 48px; border-top:4px solid var(--ink); padding-top:16px; margin-top:44px; }
+section > * { grid-column:2; } section > h2 { grid-column:1; font-size:30px; line-height:1.05; margin:0; } section > h2 + * { margin-top:0; }
+p, ul { margin:0 0 16px; } ul { padding-left:20px; } li { margin:0 0 10px; }
+.answer { font-size:22px; line-height:1.45; }
+figure { margin:12px 0 20px; } figure img { width:100%; height:auto; display:block; }
+.scroll { overflow-x:auto; margin-bottom:16px; } table { border-collapse:collapse; width:100%; font-size:16px; }
+th, td { text-align:right; padding:10px 12px 10px 0; border-bottom:1px solid var(--hair); white-space:nowrap; } th:first-child, td:first-child { text-align:left; } th { color:var(--soft); font-weight:400; }
+pre { overflow-x:auto; background:var(--panel); padding:18px; margin:0 0 16px; font:14px/1.5 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+a { color:var(--link); text-underline-offset:3px; } a:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+.todo { border:2px dashed var(--link); padding:14px 16px; }
+footer { display:flex; justify-content:space-between; gap:12px 24px; flex-wrap:wrap; padding-top:28px; padding-bottom:28px; font-size:18px; } footer a { color:var(--on-mark); }
+@media (max-width:760px) { section { display:block; } section > h2 { margin-bottom:12px; } .answer { font-size:20px; } }
+@media print { h2 { break-after:avoid; } figure, table, .todo { break-inside:avoid; } }
 </style>
 </head>
 <body>
-<main>
-<div class="masthead"><strong>Five financial analytics projects</strong><span>Issue 1 of 5: Income verification</span></div>
+<header>
+<div class="top"><span>Five financial analytics projects</span><span>Issue 1 of 5: Income verification</span></div>
 <h1>Why did loans with verified income go late more often?</h1>
 <p class="dek">Checking income is meant to lower risk. In these 10,000 loans, the checked ones went late almost three times as often.</p>
-<div class="answer"><span class="label">The short answer</span><p>Partly because riskier loans were checked more. Risk grade explains only part of the gap, and this data can&#x27;t say what explains the rest.</p></div>
-<figure><img src="outputs/chart_1_late_rates.png" alt="Late rate for each kind of income check, before and after giving every group the same mix of risk grades"><figcaption>Late rate for each kind of income check, before and after giving every group the same mix of risk grades</figcaption></figure>
-<h2>The numbers</h2>
+</header>
+<main>
+<img class="hero" src="../design/pictures/1-income-verification.png" alt="17 vs 6 loans late in every 1,000. The 17 had their income checked, the 6 didn&#x27;t. Two grids of 1,000 dots show the late loans.">
+<section><h2>The short answer</h2>
+<p class="answer">Partly because riskier loans were checked more. Risk grade explains only part of the gap, and this data can&#x27;t say what explains the rest.</p>
+<figure><picture><source srcset="outputs/chart_1_late_rates_dark.png" media="(prefers-color-scheme: dark)"><img src="outputs/chart_1_late_rates.png" alt="Late rate for each kind of income check, before and after giving every group the same mix of risk grades"></picture></figure>
+</section>
+<section><h2>The numbers</h2>
 <div class="scroll"><table><thead><tr><th scope="col">Income check</th><th scope="col">Loans</th><th scope="col">Late</th><th scope="col">Actual late rate</th><th scope="col">Same mix of grades</th></tr></thead><tbody>
 <tr><td>Not Verified</td><td>3,594</td><td>22</td><td>0.61%</td><td>0.79%</td></tr>
 <tr><td>Source Verified</td><td>4,116</td><td>49</td><td>1.19%</td><td>1.19%</td></tr>
 <tr><td>Verified</td><td>2,290</td><td>40</td><td>1.75%</td><td>1.61%</td></tr>
 </tbody></table></div>
-<h2>Finding the cause</h2>
+</section>
+<section><h2>Finding the cause</h2>
 <p>The lender chose which loans to check, and it checked more of the risky ones. So the groups were different from the start.</p>
 <p>To compare like with like, the analysis gives every group the same mix of risk grades. The gap between Verified and Not Verified shrank from 1.13 points to 0.82.</p>
 <p>The rest is unlikely to be luck. When the income check labels were shuffled among loans of the same grade 5,000 times, only 5 shuffles made a gap this big.</p>
 
-<h2>What this can't tell us</h2>
+</section>
+<section><h2>What this can't tell us</h2>
 <ul>
 <li>This doesn&#x27;t show that checking income causes late payment.</li>
 <li>Only 111 of the 10,000 loans were late, and the loans were still new when the data was captured.</li>
 <li>Loans in their grace period don&#x27;t count as late.</li>
 </ul>
-<h2>What to do next</h2>
+</section>
+<section><h2>What to do next</h2>
 <p>Record why each loan was picked for an income check. That is the missing piece that could explain the rest of the gap.</p>
-<h2>The SQL</h2>
+</section>
+<section class="sql"><h2>The SQL</h2>
 <p>This is the main query. The other steps are in the <a href="sql/">sql folder</a>, numbered in order.</p>
 <pre><code>SELECT l.verified_income,
        COUNT(*) AS loans,
@@ -74,16 +93,20 @@ WHERE l.row_num = 1
 GROUP BY l.verified_income
 ORDER BY actual_late_pct;
 </code></pre>
-<h2>The Python, in plain words</h2>
+</section>
+<section><h2>The Python, in plain words</h2>
 <p>The script repeats the SQL in pandas and stops if the two disagree. Then it shuffles the labels to test for luck, and draws the chart. The script is <a href="python/income_verification_analysis.py">here</a>.</p>
-<h2>Get the data</h2>
+</section>
+<section><h2>Get the data</h2>
 <p>10,000 LendingClub loans from January to March 2018, published by OpenIntro (GPL-3). <a href="data/loans.csv">Download the file</a>, or read <a href="data/SOURCE.md">where it came from and what was changed</a>.</p>
-<h2>How I used AI, and how well it worked</h2>
+</section>
+<section><h2>How I used AI, and how well it worked</h2>
 <p><strong>What I decided.</strong> I chose the topic, asked for real public data, and decided that loans in their grace period don&#x27;t count as late. I also set the SQL style: start with a plain SELECT, use LEFT JOINs, and keep one row per loan.</p>
 <p><strong>What AI did.</strong> It found the data set, wrote the SQL and Python, made the chart and drafted this page.</p>
 <p><strong>How well it worked.</strong> The first version used made-up data, and its query ran through three separate steps before the main SELECT. I asked for real data, a plain SELECT and stronger joins, and it was rebuilt. The final query gives the same numbers in SQLite, PostgreSQL and pandas.</p>
 <p class="todo">To complete before sharing: which scripts I ran myself, what I read line by line, and anything I changed.</p>
-<nav class="next"><a href="../2-customer-validation/index.html">Next: Customer validation</a></nav>
+</section>
 </main>
+<footer><a href="../2-customer-validation/index.html">Next: Customer validation</a></footer>
 </body>
 </html>

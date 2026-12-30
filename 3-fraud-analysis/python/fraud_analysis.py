@@ -52,13 +52,14 @@ to_do.sort_values("money_gap", ascending=False)[columns].round(4).to_csv(HERE / 
 print(f"Uninspected reports with an extreme price: {len(to_do):,} of {(reports['inspection'] == 'unkn').sum():,}")
 
 # 7. Charts.
-fig, ax = chart.new_chart("Extreme prices are a strong sign of fraud", "Share of inspected reports that were fraud, by how the unit price compares with normal for the product", left=0.24)
+fig, ax = chart.new_chart("Extreme prices are a strong sign of fraud", "Share of inspected reports that were fraud, by how the unit price compares with normal for the product", left=0.26)
 labels = [f"{100 * r['mean']:.1f}%  ({int(r['sum'])} of {int(r['size']):,})" for _, r in groups.iterrows()]
 chart.side_bars(ax, names, 100 * groups["mean"].to_numpy(), labels, highlight=[0, 4])
+ax.set_xlim(0, 112)
 chart.save(fig, HERE / "outputs" / "chart_1_fraud_by_price.png")
 
 fig, ax = chart.new_chart("A stricter price rule is right more often, but catches less", "Inspected reports flagged when the price is this many times too high or too low")
-for column, color, name, gap in [("caught_pct", chart.BLUE, "Share of known fraud caught", -17), ("right_pct", chart.ORANGE, "Share of flags that were fraud", 9)]:
+for column, color, name, gap in [("caught_pct", chart.BLUE, "Share of known fraud caught", -17), ("right_pct", chart.DARK, "Share of flags that were fraud", 9)]:
     ax.plot(range(len(rules)), rules[column], "o-", color=color, lw=2, ms=7, label=name)
     for i in (0, 3, 5):
         ax.annotate(f"{rules[column][i]:.0f}%", (i, rules[column][i]), xytext=(0, gap), textcoords="offset points", ha="center")
