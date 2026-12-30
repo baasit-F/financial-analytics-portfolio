@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud analysis: What do confirmed fraud reports have in common?</title>
+<style>
+:root { --ink:#191919; --soft:#5c5c5c; --line:#dedede; --accent:#1b64be; --wash:#f4f6f9; }
+* { box-sizing:border-box; }
+body { margin:0; background:#fff; color:var(--ink); font:17px/1.6 Georgia, "Times New Roman", serif; }
+main { max-width:700px; margin:0 auto; padding:32px 20px 64px; }
+.masthead { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:4px solid var(--ink); border-bottom:1px solid var(--line); padding:10px 0; }
+.masthead, h2, table, figcaption, pre, .label { font-family:system-ui, -apple-system, "Segoe UI", sans-serif; }
+.masthead { font-size:14px; color:var(--soft); } .masthead strong { color:var(--ink); }
+h1 { font-size:clamp(28px, 6vw, 40px); line-height:1.15; margin:28px 0 12px; }
+.dek { font-size:20px; line-height:1.45; color:var(--soft); margin:0 0 28px; }
+h2 { font-size:19px; margin:40px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+.answer { background:var(--wash); border-left:4px solid var(--accent); padding:16px 20px; margin:0 0 28px; } .answer p { margin:4px 0 0; }
+.label { font-size:14px; font-weight:600; color:var(--accent); }
+figure { margin:28px 0; } img { width:100%; height:auto; border:1px solid var(--line); } figcaption { font-size:14px; color:var(--soft); margin-top:6px; }
+.scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { text-align:right; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; } th:first-child, td:first-child { text-align:left; } th { color:var(--soft); font-weight:600; }
+pre { overflow-x:auto; background:var(--wash); padding:16px; font:13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+a { color:var(--accent); } li { margin:6px 0; }
+.todo { border:2px dashed #b45309; background:#fff8eb; padding:12px 16px; }
+.next { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:40px; border-top:1px solid var(--line); padding-top:14px; }
+</style>
+</head>
+<body>
+<main>
+<div class="masthead"><strong>Five financial analytics projects</strong><span>Issue 3 of 5: Fraud analysis</span></div>
+<h1>What do confirmed fraud reports have in common?</h1>
+<p class="dek">Inspectors confirmed fraud in 1,270 sales reports. Two thirds of them share one thing: a price that makes no sense.</p>
+<div class="answer"><span class="label">The short answer</span><p>851 of the 1,270 confirmed frauds had a unit price under a tenth of normal for that product, or over ten times normal. An odd price is a strong sign of fraud. It isn&#x27;t proof of what caused it.</p></div>
+<figure><img src="outputs/chart_1_fraud_by_price.png" alt="Share of inspected reports that were fraud, by how far the price was from normal"><figcaption>Share of inspected reports that were fraud, by how far the price was from normal</figcaption></figure>
+<h2>The numbers</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Price against normal</th><th scope="col">Inspected</th><th scope="col">Fraud</th><th scope="col">Fraud rate</th></tr></thead><tbody>
+<tr><td>Under a tenth</td><td>485</td><td>404</td><td>83.3%</td></tr>
+<tr><td>A tenth to half</td><td>1,657</td><td>179</td><td>10.8%</td></tr>
+<tr><td>Close to normal</td><td>9,205</td><td>60</td><td>0.7%</td></tr>
+<tr><td>2 to 10 times</td><td>3,454</td><td>109</td><td>3.2%</td></tr>
+<tr><td>Over 10 times</td><td>745</td><td>447</td><td>60.0%</td></tr>
+</tbody></table></div>
+<h2>Finding the cause</h2>
+<p>The first idea was a few dishonest salespeople. That doesn&#x27;t hold: 692 people had at least one confirmed fraud, and the top 20 account for 18% of it.</p>
+<p>The price does stand out. Close to the normal price, fewer than 1 in 100 inspected reports were fraud. Under a tenth of it, more than 8 in 10 were.</p>
+<p>A simple rule, flagging prices ten times too high or too low, catches 67% of known fraud. 69% of its flags are right.</p>
+<figure><img src="outputs/chart_2_rule_test.png" alt="What a simple price rule catches, and how often it is right, at six settings"><figcaption>What a simple price rule catches, and how often it is right, at six settings</figcaption></figure>
+<h2>What this can't tell us</h2>
+<ul>
+<li>There are no dates, so this can&#x27;t show whether fraud is rising or falling.</li>
+<li>Inspectors chose what to check, so the fraud rate in other reports could be lower.</li>
+<li>An odd price can be a typing mistake. 379 inspected reports with extreme prices were fine.</li>
+<li>83,337 reports match another report in every field. They were left in, because they could be real repeat sales.</li>
+</ul>
+<h2>What to do next</h2>
+<p>Inspect the 2,375 reports with extreme prices that nobody has checked yet. They are listed in outputs/reports_to_inspect_next.csv, biggest gap in money first.</p>
+<h2>The SQL</h2>
+<p>This is the main query. The other steps are in the <a href="sql/">sql folder</a>, numbered in order.</p>
+<pre><code>SELECT g.price_group,
+       COUNT(*) AS inspected_reports,
+       SUM(CASE WHEN r.inspection = &#x27;fraud&#x27; THEN 1 ELSE 0 END) AS fraud_reports,
+       ROUND(100.0 * SUM(CASE WHEN r.inspection = &#x27;fraud&#x27; THEN 1 ELSE 0 END) / COUNT(*), 1) AS fraud_pct
+FROM (
+    SELECT report_id, product, inspection, unit_price,
+           ROW_NUMBER() OVER (PARTITION BY report_id ORDER BY report_id) AS row_num
+    FROM unit_prices
+    WHERE inspection IN (&#x27;ok&#x27;, &#x27;fraud&#x27;)
+) r
+LEFT JOIN normal_prices n
+  ON n.product = r.product
+LEFT JOIN price_groups g
+  ON r.unit_price / n.normal_unit_price &gt; g.over_times
+ AND r.unit_price / n.normal_unit_price &lt;= g.up_to_times
+WHERE r.row_num = 1
+GROUP BY g.price_group
+ORDER BY g.price_group;
+</code></pre>
+<h2>The Python, in plain words</h2>
+<p>The script repeats the price groups in pandas and stops if the SQL disagrees. Then it tries six versions of the price rule and shows what each one catches. The script is <a href="python/fraud_analysis.py">here</a>.</p>
+<h2>Get the data</h2>
+<p>401,146 sales reports from an unnamed company, published in the DMwR2 R package (GPL, version 2 or later). <a href="data/sales_reports.csv">Download the file</a>, or read <a href="data/SOURCE.md">where it came from and what was changed</a>.</p>
+<h2>How I used AI, and how well it worked</h2>
+<p><strong>What I decided.</strong> I chose the topic, asked for real public data, and set the SQL style.</p>
+<p><strong>What AI did.</strong> It found the data set, wrote the SQL and Python, made the charts and drafted this page.</p>
+<p><strong>How well it worked.</strong> It tested a second explanation instead of stopping at the first, and it reported the repeated rows instead of quietly deleting them. The query gives the same numbers in SQLite, PostgreSQL and pandas.</p>
+<p class="todo">To complete before sharing: which scripts I ran myself, what I read line by line, and anything I changed.</p>
+<nav class="next"><a href="../2-customer-validation/index.html">Previous: Customer validation</a><a href="../4-risk-projections/index.html">Next: Risk projections</a></nav>
+</main>
+</body>
+</html>
